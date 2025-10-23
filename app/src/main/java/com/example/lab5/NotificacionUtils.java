@@ -5,6 +5,9 @@ import android.app.NotificationManager;
 import android.content.Context;
 import android.os.Build;
 
+import androidx.core.app.NotificationCompat;
+import androidx.core.app.NotificationManagerCompat;
+
 import com.example.lab5.entity.Servicio;
 
 public class NotificacionUtils {
@@ -24,7 +27,18 @@ public class NotificacionUtils {
     }
 
     public static void mostrarNotificacion(Context context, Servicio servicio) {
-        // Se implementa después
+        String canalId = "canal_servicios";
+
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(context, canalId)
+                .setSmallIcon(android.R.drawable.ic_dialog_alert)
+                .setContentTitle("Servicio vencido")
+                .setContentText(servicio.getNombre() + " venció el " + servicio.getFechaVencimiento())
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setAutoCancel(true);
+
+        NotificationManagerCompat notificationManager = NotificationManagerCompat.from(context);
+        notificationManager.notify((int) System.currentTimeMillis(), builder.build());
     }
+
 }
 

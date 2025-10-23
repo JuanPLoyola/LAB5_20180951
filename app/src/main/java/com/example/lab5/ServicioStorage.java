@@ -31,5 +31,32 @@ public class ServicioStorage {
         Type type = new TypeToken<List<Servicio>>(){}.getType();
         return json == null ? new ArrayList<>() : new Gson().fromJson(json, type);
     }
+
+    private static final String PREFS_HISTORIAL = "historial_pagos";
+
+    public static void guardarHistorial(Context context, List<String> historial) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS_HISTORIAL, Context.MODE_PRIVATE);
+        SharedPreferences.Editor editor = prefs.edit();
+        editor.putInt("size", historial.size());
+
+        for (int i = 0; i < historial.size(); i++) {
+            editor.putString("registro_" + i, historial.get(i));
+        }
+
+        editor.apply();
+    }
+
+    public static List<String> cargarHistorial(Context context) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS_HISTORIAL, Context.MODE_PRIVATE);
+        int size = prefs.getInt("size", 0);
+
+        List<String> historial = new ArrayList<>();
+        for (int i = 0; i < size; i++) {
+            historial.add(prefs.getString("registro_" + i, ""));
+        }
+
+        return historial;
+    }
+
 }
 
