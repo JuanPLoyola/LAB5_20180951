@@ -84,8 +84,16 @@ public class MainActivity extends AppCompatActivity {
                 result -> {
                     if (result.getResultCode() == RESULT_OK && result.getData() != null) {
                         Servicio nuevoServicio = (Servicio) result.getData().getSerializableExtra("nuevo_servicio");
+                        int posicion = result.getData().getIntExtra("servicio_posicion", -1);
+
                         if (nuevoServicio != null) {
-                            listaServicios.add(nuevoServicio);
+                            if (posicion != -1) {
+                                // Modo edición: reemplazar en la posición original
+                                listaServicios.set(posicion, nuevoServicio);
+                            } else {
+                                // Nuevo servicio: agregar
+                                listaServicios.add(nuevoServicio);
+                            }
                             ServicioStorage.guardarServicios(this, listaServicios);
                             adapter.notifyDataSetChanged();
                         }
@@ -99,13 +107,15 @@ public class MainActivity extends AppCompatActivity {
 
     private void abrirFormulario(Servicio servicio) {
         Intent intent = new Intent(this, FormularioActivity.class);
-
+        int index = listaServicios.indexOf(servicio);
         if (servicio != null) {
             intent.putExtra("servicio_nombre", servicio.getNombre());
             intent.putExtra("servicio_monto", servicio.getMonto());
             intent.putExtra("servicio_fecha", servicio.getFechaVencimiento());
             intent.putExtra("servicio_periodicidad", servicio.getPeriodicidad());
             intent.putExtra("servicio_importancia", servicio.getImportancia());
+
+            intent.putExtra("servicio_posicion", index);
         }
 
         formularioLauncher.launch(intent);

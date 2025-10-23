@@ -21,6 +21,7 @@ public class FormularioActivity extends AppCompatActivity {
     Spinner spinnerPeriodicidad, spinnerImportancia;
     Button btnFecha, btnGuardar;
     LocalDate fechaSeleccionada;
+    int posicionEditar = -1;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -65,14 +66,17 @@ public class FormularioActivity extends AppCompatActivity {
         // Verificar si vienen datos del Intent (modo editar)
         // ------------------------------------------------
         Intent intent = getIntent();
-        if (intent != null && intent.hasExtra("servicio_nombre")) {
+        boolean esEdicion = intent != null && intent.hasExtra("servicio_nombre");
+        posicionEditar = intent != null ? intent.getIntExtra("servicio_posicion", -1) : -1;
+
+        if (esEdicion) {
             editNombre.setText(intent.getStringExtra("servicio_nombre"));
             editMonto.setText(String.valueOf(intent.getDoubleExtra("servicio_monto", 0.0)));
 
             // Fecha
             String fechaStr = intent.getStringExtra("servicio_fecha");
             if (fechaStr != null && !fechaStr.isEmpty()) {
-                fechaSeleccionada = LocalDate.parse(fechaStr); // cuidado con el formato
+                fechaSeleccionada = LocalDate.parse(fechaStr);
                 btnFecha.setText(fechaSeleccionada.toString());
             }
 
@@ -91,10 +95,13 @@ public class FormularioActivity extends AppCompatActivity {
             }
         }
 
+
         // TODO: configurar btnGuardar.setOnClickListener(...) aquí más adelante
 
 
         btnGuardar.setOnClickListener(v -> {
+
+
             String nombre = editNombre.getText().toString().trim();
             String montoStr = editMonto.getText().toString().trim();
             String periodicidad = spinnerPeriodicidad.getSelectedItem().toString();
@@ -112,8 +119,15 @@ public class FormularioActivity extends AppCompatActivity {
             // Enviar el objeto de regreso a MainActivity
             Intent resultado = new Intent();
             resultado.putExtra("nuevo_servicio", nuevoServicio);
+            resultado.putExtra("es_edicion", esEdicion); // 👈 importante
+            resultado.putExtra("servicio_original", editNombre.getText().toString()); // nombre original (clave para reemplazar)
+            if (esEdicion && posicionEditar != -1) {
+                resultado.putExtra("posicion", posicionEditar);
+            }
+
+
             setResult(RESULT_OK, resultado);
-            finish(); // cierra el formulario
+            finish();
         });
     }
 
